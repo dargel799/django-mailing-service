@@ -11,10 +11,10 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         user = User(
             full_name="admin",
-            email=os.getenv("ADMIN_EMAIL"),
+            email=os.environ["ADMIN_EMAIL"],
             is_active=True,
             is_staff=True,
             is_superuser=True,
         )
-        user.set_password(os.getenv("ADMIN_PASSWORD"))
+        user.set_password(os.environ["ADMIN_PASSWORD"])
         user.save()
