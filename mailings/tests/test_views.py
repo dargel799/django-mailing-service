@@ -83,6 +83,54 @@ class MailingViewsTests(BaseTestCase):
         self.assertTrue(Client.objects.filter(email='new@example.com').exists())
         self.assertEqual(mailing.clients.count(), 2)
 
+        def test_create_with_only_new_client(self):
+        self.client.force_login(self.other)
+        data = {
+            **mailing_post_data([]),
+            **FORMSET_EMPTY,
+            'clients-TOTAL_FORMS': '1',
+            'clients-0-id': '',
+            'clients-0-email': 'new@example.com',
+            'clients-0-full_name': 'Новый',
+            'clients-0-comment': '',
+        }
+
+        response = self.client.post(reverse('mailings:mailing_create'), data)
+
+        self.assertRedirects(response, reverse('mailings:mailing_list'))
+        mailing = Mailing.objects.get(owner=self.other)
+        self.assertEqual(
+            list(mailing.clients.values_list('email', flat=True)), ['new@example.com'],
+        )
+
+    def test_create_without_any_clients_shows_error(self):
+        self.client.force_login(self.other)
+        data = {**mailing_post_data([]), **FORMSET_EMPTY}
+
+        response = self.client.post(reverse('mailings:mailing_create'), data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('clients', response.context['form'].errors)
+        self.assertFalse(Mailing.objects.filter(owner=self.other).exists())
+
+    def test_create_with_empty_new_client_form_shows_error(self):
+        self.client.force_login(self.other)
+        data = {
+            **mailing_post_data([]),
+            **FORMSET_EMPTY,
+            'clients-TOTAL_FORMS': '1',
+            'clients-0-id': '',
+            'clients-0-email': '',
+            'clients-0-full_name': '',
+            'clients-0-comment': '',
+        }
+
+        response = self.client.post(reverse('mailings:mailing_create'), data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('clients', response.context['form'].errors)
+        self.assertFalse(Mailing.objects.filter(owner=self.other).exists())
+
     def test_create_with_invalid_dates_does_not_save(self):
         self.client.force_login(self.other)
         data = {
