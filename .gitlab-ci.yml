@@ -1,0 +1,12 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  tags: [mailing_runner]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - cp "$ENV_DEV" .env
+    - docker compose up -d --build --remove-orphans
+    - docker image prune -f
