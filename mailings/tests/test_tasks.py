@@ -11,22 +11,25 @@ from mailings.tests.helpers import BaseTestCase, make_client, make_mailing, make
 
 
 class SendMailingTaskTests(BaseTestCase):
-    @patch('mailings.tasks.send_mailing', return_value=MailingRunReport(sent_count=2, failed_count=1))
+    @patch(
+        "mailings.tasks.send_mailing",
+        return_value=MailingRunReport(sent_count=2, failed_count=1),
+    )
     def test_returns_counters_from_report(self, _send_mailing):
-        self.assertEqual(send_mailing_task(1), {'sent': 2, 'failed': 1})
+        self.assertEqual(send_mailing_task(1), {"sent": 2, "failed": 1})
 
     def test_unknown_mailing_does_not_raise_and_is_logged(self):
-        with self.assertLogs('mailings.tasks', level='WARNING'):
+        with self.assertLogs("mailings.tasks", level="WARNING"):
             result = send_mailing_task(999999)
 
-        self.assertEqual(result, {'sent': 0, 'failed': 0})
+        self.assertEqual(result, {"sent": 0, "failed": 0})
 
     def test_really_sends_mail(self):
         mailing = make_mailing(make_user(), [make_client()])
 
         result = send_mailing_task(mailing.pk)
 
-        self.assertEqual(result, {'sent': 1, 'failed': 0})
+        self.assertEqual(result, {"sent": 1, "failed": 0})
         self.assertEqual(len(mail.outbox), 1)
 
 
@@ -36,14 +39,14 @@ class DispatchDueMailingsTests(BaseTestCase):
         due = make_mailing(owner)
         make_mailing(owner, next_send_in=timedelta(hours=1))
 
-        with patch.object(send_mailing_task, 'delay') as delay:
+        with patch.object(send_mailing_task, "delay") as delay:
             queued = dispatch_due_mailings()
 
         self.assertEqual(queued, 1)
         delay.assert_called_once_with(due.pk)
 
     def test_nothing_due_queues_nothing(self):
-        with patch.object(send_mailing_task, 'delay') as delay:
+        with patch.object(send_mailing_task, "delay") as delay:
             queued = dispatch_due_mailings()
 
         self.assertEqual(queued, 0)
@@ -55,7 +58,7 @@ class SendMailingsCommandTests(BaseTestCase):
         make_mailing(make_user(), [make_client()])
         out = StringIO()
 
-        call_command('send_mailings', stdout=out)
+        call_command("send_mailings", stdout=out)
 
-        self.assertIn('отправлено: 1', out.getvalue())
+        self.assertIn("отправлено: 1", out.getvalue())
         self.assertEqual(len(mail.outbox), 1)

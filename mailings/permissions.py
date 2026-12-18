@@ -8,4 +8,4 @@ class OwnerRequiredMixin(UserPassesTestMixin):
 
 class ManagersRequiredMixin(UserPassesTestMixin):
     def test_func(self):
-        return self.request.user.groups.filter(name='managers').exists()
+        return self.request.user.groups.filter(name="managers").exists()
