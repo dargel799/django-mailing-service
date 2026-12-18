@@ -41,7 +41,14 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 
         if not client_formset.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
+        
+        has_existing = form.cleaned_data['clients']
+        has_new = any(f.has_changed() for f in client_formset)
 
+        if not has_new and not has_existing:
+            form.add_error('clients', 'Выберите или добавьте хотя бы одного клиента.')
+            return self.form_invalid(form)
+        
         form.instance.owner = self.request.user
         form.instance.next_send_at = form.instance.first_send_at
         response = super().form_valid(form)
@@ -51,6 +58,12 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
             self.object.clients.add(*new_clients)
 
         return response
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields['clients'].required = False
+        return form
+
 
 class MailingDetailView(OwnerRequiredMixin, DetailView):
     model = Mailing

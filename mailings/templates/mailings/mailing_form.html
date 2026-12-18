@@ -9,6 +9,14 @@
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
 
+                    {% if form.errors %}
+                        <div class="alert alert-danger">{{ form.errors }}</div>
+                    {% endif %}
+                    {{ client_formset.non_form_errors }}
+                    {% for f in client_formset %}
+                        {{ f.errors }}
+                    {% endfor %}
+
                     <div class="row">
                         {# Левая колонка #}
                         <div class="col-md-4">

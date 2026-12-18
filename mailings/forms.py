@@ -29,6 +29,8 @@ class MailingForm(forms.ModelForm):
         if self.instance and self.instance.pk and self.instance.message_id:
             self.fields['subject'].initial = self.instance.message.subject
             self.fields['body'].initial = self.instance.message.body
+        self.fields['clients'].widget.use_required_attribute = lambda initial: False   # <-- новая строка
+
 
     def clean(self):
         cleaned_data = super().clean()
