@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from .models import Attempt, Mailing, MailingRun
 
-FREQUENCY_DELTAS = {
+FREQUENCY_DELTAS: dict[str, relativedelta] = {
     Mailing.Frequency.DAILY: relativedelta(days=1),
     Mailing.Frequency.WEEKLY: relativedelta(weeks=1),
     Mailing.Frequency.MONTHLY: relativedelta(months=1),

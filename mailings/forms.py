@@ -36,7 +36,7 @@ class MailingForm(forms.ModelForm):
         )  # <-- новая строка
 
     def clean(self):
-        cleaned_data = super().clean()
+        cleaned_data = super().clean() or {}
         first_send_at = cleaned_data.get("first_send_at")
         end_send_at = cleaned_data.get("end_send_at")
 
