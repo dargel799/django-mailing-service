@@ -36,7 +36,7 @@ class MailingViewsTests(BaseTestCase):
     def test_list_requires_login(self):
         response = self.client.get(reverse("mailings:mailing_list"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("users:login"), response.url)
+        self.assertIn(reverse("users:login"), response["Location"])
 
     def test_list_shows_only_own_mailings(self):
         foreign = make_mailing(self.other)
@@ -224,11 +224,11 @@ class RunViewsTests(BaseTestCase):
         self.other = make_user("other@example.com")
         self.recipient = make_client()
         self.mailing = make_mailing(self.owner, [self.recipient])
-        self.run = MailingRun.objects.create(mailing=self.mailing)
+        self.mailing_run = MailingRun.objects.create(mailing=self.mailing)
         Attempt.objects.create(
             mailing=self.mailing,
             client=self.recipient,
-            run=self.run,
+            run=self.mailing_run,
             status=Attempt.Status.FAILED,
             answer="ошибка",
         )
@@ -236,14 +236,14 @@ class RunViewsTests(BaseTestCase):
     def test_run_detail_for_owner_lists_attempts(self):
         self.client.force_login(self.owner)
 
-        response = self.client.get(reverse("mailings:run_detail", args=[self.run.pk]))
+        response = self.client.get(reverse("mailings:run_detail", args=[self.mailing_run.pk]))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["attempts"]), 1)
 
     def test_run_detail_is_hidden_from_other_user(self):
         self.client.force_login(self.other)
-        response = self.client.get(reverse("mailings:run_detail", args=[self.run.pk]))
+        response = self.client.get(reverse("mailings:run_detail", args=[self.mailing_run.pk]))
         self.assertEqual(response.status_code, 404)
 
     def test_run_list_for_owner(self):
@@ -252,7 +252,7 @@ class RunViewsTests(BaseTestCase):
         response = self.client.get(reverse("mailings:mailing_runs", args=[self.mailing.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(list(response.context["object_list"]), [self.run])
+        self.assertEqual(list(response.context["object_list"]), [[self.mailing_run]])
 
     def test_run_list_is_hidden_from_other_user(self):
         self.client.force_login(self.other)

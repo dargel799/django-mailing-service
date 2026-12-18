@@ -39,6 +39,7 @@ class RegisterViewTests(TestCase):
         self.assertRedirects(response, reverse("users:login"))
         user = User.objects.get(email="new@example.com")
         self.assertFalse(user.is_active)
+        assert user.token is not None
         self.assertEqual(len(user.token), 32)
 
     def test_register_sends_confirmation_email_with_link(self):
