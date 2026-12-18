@@ -1,8 +1,10 @@
 from django.db import models
 
 from users.models import User
+from typing import Any
 
-OPTIONAL = {"null": True, "blank": True}
+
+OPTIONAL: dict[str, Any] = {"null": True, "blank": True}
 
 
 class Client(models.Model):
@@ -98,7 +100,7 @@ class Mailing(models.Model):
         verbose_name="сообщение",
         related_name="mailings",
     )
-    clients = models.ManyToManyField("Client", related_name="mailings")
+    clients = models.ManyToManyField(Client, related_name="mailings")
     owner = models.ForeignKey(
         User, related_name="mailings", verbose_name="владелец", on_delete=models.CASCADE
     )
