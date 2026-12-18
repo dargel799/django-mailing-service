@@ -11,6 +11,10 @@
                         Срок действия ссылки для подтверждения почты истёк (она работает 24 часа).
                         Запросите новое письмо.
                     </p>
+                    <form method="post" action="{% url 'users:new_try_confirm_email' token %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Запросить новое письмо</button>
+</form>
                     <div class="d-flex justify-content-center gap-2 mt-4">
                         <a href="{% url 'users:register' %}" class="btn btn-primary">Регистрация</a>
                         <a href="{% url 'users:login' %}" class="btn btn-outline-secondary">Войти</a>
