@@ -1,8 +1,8 @@
+from typing import Any
+
 from django.db import models
 
 from users.models import User
-from typing import Any
-
 
 OPTIONAL: dict[str, Any] = {"null": True, "blank": True}
 

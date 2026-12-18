@@ -1,3 +1,5 @@
+from typing import cast
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.db.models import Count, Q
@@ -14,13 +16,14 @@ from django.views.generic import (
 from mailings.forms import ClientForm, ClientFormSet, MailingForm
 from mailings.models import Attempt, Client, Mailing, MailingRun
 from mailings.permissions import ManagersRequiredMixin, OwnerRequiredMixin
+from users.models import User
 
 
 class MailingListView(LoginRequiredMixin, ListView):
     model = Mailing
 
     def get_queryset(self):
-        return Mailing.objects.filter(owner=self.request.user)
+        return Mailing.objects.filter(owner=cast(User, self.request.user))
 
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
@@ -63,7 +66,7 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 
         new_clients = client_formset.save()
         if new_clients:
-            self.object.clients.add(*new_clients)
+            form.instance.clients.add(*new_clients)
 
         return response
 
@@ -124,7 +127,7 @@ class RunDetailView(LoginRequiredMixin, DetailView):
     template_name = "mailings/run_detail.html"
 
     def get_queryset(self):
-        return MailingRun.objects.filter(mailing__owner=self.request.user)
+        return MailingRun.objects.filter(mailing__owner=cast(User, self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

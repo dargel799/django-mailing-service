@@ -19,7 +19,7 @@ class RegisterView(CreateView):
         form.instance.is_active = False
         form.instance.generate_confirmation_token()
         response = super().form_valid(form)
-        send_confirmation_email(self.object)
+        send_confirmation_email(form.instance)
         return response
 
 
