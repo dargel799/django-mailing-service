@@ -52,8 +52,8 @@ test:
     CELERY_BROKER_URL: redis://redis:6379/0
     CELERY_RESULT_BACKEND: redis://redis:6379/2
   script:
-    - pytest --cov=. --cov-report=term
-  coverage: '/TOTAL.*\s+(\d+)%/'
+    - coverage run --source=. manage.py test
+    - coverage report
 
 deploy:
   stage: deploy
