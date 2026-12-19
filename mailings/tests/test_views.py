@@ -252,7 +252,7 @@ class RunViewsTests(BaseTestCase):
         response = self.client.get(reverse("mailings:mailing_runs", args=[self.mailing.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(list(response.context["object_list"]), [[self.mailing_run]])
+        self.assertEqual(list(response.context["object_list"]), [self.mailing_run])
 
     def test_run_list_is_hidden_from_other_user(self):
         self.client.force_login(self.other)
