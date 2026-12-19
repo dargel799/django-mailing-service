@@ -1,5 +1,59 @@
 stages:
+  - lint
+  - test
   - deploy
+
+default:
+  image: python:3.12-slim
+  tags: [docker]
+
+variables:
+  POETRY_VIRTUALENVS_CREATE: "false"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  SECRET_KEY: "ci-only-secret-key"
+  DEBUG: "False"
+  ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+.python:
+  cache:
+    key:
+      files: [poetry.lock]
+    paths: [.cache/pip]
+  before_script:
+    - pip install poetry
+    - poetry install --no-root
+
+ruff:
+  extends: .python
+  stage: lint
+  script:
+    - ruff check .
+
+mypy:
+  extends: .python
+  stage: lint
+  script:
+    - mypy .
+
+test:
+  extends: .python
+  stage: test
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+    - name: redis:7-alpine
+      alias: redis
+  variables:
+    POSTGRES_DB: mailings
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    POSTGRES_HOST: postgres
+    REDIS_CACHE_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/2
+  script:
+    - pytest --cov=. --cov-report=term
+  coverage: '/TOTAL.*\s+(\d+)%/'
 
 deploy:
   stage: deploy
