@@ -7,18 +7,18 @@ from users.models import User
 
 
 def make_user(**extra):
-    user = User(email='user@example.com', full_name='Вася', **extra)
-    user.set_password('pass12345')
+    user = User(email="user@example.com", full_name="Вася", **extra)
+    user.set_password("pass12345")
     user.save()
     return user
 
 
 class UserModelTests(TestCase):
     def test_str(self):
-        self.assertEqual(str(make_user()), 'Вася: user@example.com')
+        self.assertEqual(str(make_user()), "Вася: user@example.com")
 
     def test_email_is_login_field(self):
-        self.assertEqual(User.USERNAME_FIELD, 'email')
+        self.assertEqual(User.USERNAME_FIELD, "email")
 
     def test_generate_confirmation_token(self):
         user = make_user()

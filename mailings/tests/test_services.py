@@ -42,16 +42,16 @@ class SendMailingTests(BaseTestCase):
     def setUp(self):
         super().setUp()
         self.owner = make_user()
-        self.clients = [make_client('a@example.com'), make_client('b@example.com')]
+        self.clients = [make_client("a@example.com"), make_client("b@example.com")]
 
     def test_sends_to_every_client_and_records_attempts(self):
-        mailing = make_mailing(self.owner, self.clients, subject='Скидки', body='Привет!')
+        mailing = make_mailing(self.owner, self.clients, subject="Скидки", body="Привет!")
 
         report = send_mailing(mailing.pk)
 
         self.assertEqual((report.sent_count, report.failed_count), (2, 0))
         self.assertEqual(len(mail.outbox), 2)
-        self.assertEqual({m.subject for m in mail.outbox}, {'Скидки'})
+        self.assertEqual({m.subject for m in mail.outbox}, {"Скидки"})
         self.assertEqual(MailingRun.objects.filter(mailing=mailing).count(), 1)
         attempts = Attempt.objects.filter(mailing=mailing)
         self.assertEqual(attempts.count(), 2)
@@ -78,8 +78,10 @@ class SendMailingTests(BaseTestCase):
 
     def test_finishes_mailing_after_end_date_without_sending(self):
         mailing = make_mailing(
-            self.owner, self.clients,
-            next_send_in=timedelta(minutes=-10), duration=timedelta(minutes=-5),
+            self.owner,
+            self.clients,
+            next_send_in=timedelta(minutes=-10),
+            duration=timedelta(minutes=-5),
         )
 
         report = send_mailing(mailing.pk)
@@ -106,7 +108,7 @@ class SendMailingTests(BaseTestCase):
         self.assertEqual(len(mail.outbox), 2)
         self.assertEqual(mailing.status, Mailing.Status.FINISHED)
 
-    @patch('mailings.services.send_mail', side_effect=SMTPException('сервер недоступен'))
+    @patch("mailings.services.send_mail", side_effect=SMTPException("сервер недоступен"))
     def test_smtp_error_is_recorded_as_failed_attempt(self, _send_mail):
         mailing = make_mailing(self.owner, self.clients)
 
@@ -115,9 +117,9 @@ class SendMailingTests(BaseTestCase):
         self.assertEqual((report.sent_count, report.failed_count), (0, 2))
         attempts = Attempt.objects.filter(mailing=mailing)
         self.assertTrue(all(a.status == Attempt.Status.FAILED for a in attempts))
-        self.assertTrue(all('сервер недоступен' in a.answer for a in attempts))
+        self.assertTrue(all("сервер недоступен" in a.answer for a in attempts))
 
-    @patch('mailings.services.send_mail', side_effect=[1, SMTPException('ошибка')])
+    @patch("mailings.services.send_mail", side_effect=[1, SMTPException("ошибка")])
     def test_one_failure_does_not_stop_other_clients(self, _send_mail):
         mailing = make_mailing(self.owner, self.clients)
 
@@ -131,11 +133,11 @@ class SendMailingTests(BaseTestCase):
 
     def test_clears_cached_runs_of_mailing(self):
         mailing = make_mailing(self.owner, self.clients)
-        cache.set(f'mailing_runs_{mailing.pk}', 'устаревшие данные')
+        cache.set(f"mailing_runs_{mailing.pk}", "устаревшие данные")
 
         send_mailing(mailing.pk)
 
-        self.assertIsNone(cache.get(f'mailing_runs_{mailing.pk}'))
+        self.assertIsNone(cache.get(f"mailing_runs_{mailing.pk}"))
 
 
 class DueMailingsTests(BaseTestCase):
@@ -148,7 +150,9 @@ class DueMailingsTests(BaseTestCase):
         make_mailing(self.owner, next_send_in=timedelta(hours=1))
         make_mailing(self.owner, status=Mailing.Status.FINISHED)
         expired = make_mailing(
-            self.owner, next_send_in=timedelta(hours=1), duration=timedelta(minutes=-1),
+            self.owner,
+            next_send_in=timedelta(hours=1),
+            duration=timedelta(minutes=-1),
         )
 
         self.assertCountEqual(get_due_mailing_ids(), [due.pk, expired.pk])
